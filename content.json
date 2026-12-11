@@ -7,13 +7,6 @@
   "resume": "assets/Dinuka_Dilshan_Resume.pdf",
   "certificates": [
     {
-      "title": "MLH Hack Days – Certificate of Participation",
-      "issuer": "Major League Hacking (MLH)",
-      "date": "28 November 2026",
-      "file": "assets/certificates/MLHCertificate.png",
-      "url": ""
-    },
-    {
       "title": "Hacktoberfest 2026 – Certificate of Attendance",
       "issuer": "Hacktoberfest",
       "date": "October 2026",
@@ -75,6 +68,13 @@
       "date": "November 2026",
       "file": "assets/certificates/UNI6CTF-2.0.png",
       "url": "https://certificate.uni6ctf.online/?id=UNI6CTF-2026-0068"
+    },
+    {
+      "title": "MLH Hack Days 2026 – Certificate of Participation",
+      "issuer": "Major League Hacking (MLH)",
+      "date": "28th November 2026",
+      "file": "assets/certificates/MLHCertificate.png",
+      "url": ""
     }
   ],
   "projects": [
@@ -116,6 +116,28 @@
       "visual": "volt",
       "repo": "Voltify",
       "createdAt": "2026-06-22T19:26:32Z"
+    },
+    {
+      "name": "melody music player",
+      "description": "Melody is an offline Android music player built with Flutter, with a local music library and background playback.",
+      "category": "Mobile",
+      "tags": [
+        "Dart"
+      ],
+      "visual": "planner",
+      "repo": "melody-music-player",
+      "createdAt": "2026-12-10T19:48:40Z"
+    },
+    {
+      "name": "ScamShield",
+      "description": "A JavaScript project. Explore the source code on GitHub.",
+      "category": "Web",
+      "tags": [
+        "JavaScript"
+      ],
+      "visual": "java",
+      "repo": "ScamShield",
+      "createdAt": "2026-11-28T04:55:52Z"
     },
     {
       "name": "Lee POS System",

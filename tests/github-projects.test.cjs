@@ -95,3 +95,60 @@ test('deployment and both pages include the shared GitHub loader',()=>{
   }
   assert.match(fs.readFileSync(path.join(__dirname,'../.github/workflows/pages.yml'),'utf8'),/cp .*github-projects\.js/);
 });
+
+// Exercise the real editor export handler with every published certificate.
+function certificateEditorHarness(certificates) {
+  const content = JSON.parse(fs.readFileSync(path.join(__dirname, '../content.json'), 'utf8'));
+  const elements = new Map();
+  const fieldsets = certificates.map(certificate => {
+    const inputs = Object.entries(certificate).map(([key, value]) => ({
+      dataset:{key}, value, validity:{valid:true},
+      reportValidity(){return this.validity.valid;},
+      setCustomValidity(message){this.message=message;this.validity.valid=!message;},
+      focus(){this.focused=true;}
+    }));
+    return {inputs,querySelectorAll:()=>inputs,querySelector:()=>inputs.find(input=>input.dataset.key==='file')};
+  });
+  const document = {
+    querySelector(selector) {
+      if (!elements.has(selector)) elements.set(selector, {value:selector==='#pin-order'?content.featured.join(', '):'',textContent:''});
+      return elements.get(selector);
+    },
+    querySelectorAll:()=>fieldsets
+  };
+  const context = vm.createContext({document});
+  let source=fs.readFileSync(path.join(__dirname, '../editor.js'),'utf8');
+  source=source.replace(/installEditorUI\(\);\s*initEditor\(\);\s*$/, '');
+  vm.runInContext(source,context);
+  context.fixture=content;
+  vm.runInContext('content=fixture; download=(data)=>{globalThis.exported=data;};',context);
+  return {context,elements,fieldsets,save:()=>document.querySelector('#download-content').onclick()};
+}
+
+test('editor exports all current certificates including ampersand paths and MLH image',()=>{
+  const content=JSON.parse(fs.readFileSync(path.join(__dirname,'../content.json'),'utf8'));
+  const harness=certificateEditorHarness(content.certificates);
+  harness.save();
+  assert.deepEqual(JSON.parse(harness.context.exported).certificates,content.certificates);
+  const mlh=content.certificates.find(c=>c.file==='assets/certificates/MLHCertificate.png');
+  assert.ok(mlh);
+  assert.ok(fs.existsSync(path.join(__dirname,'..',mlh.file)));
+});
+
+test('editor accepts real repository filenames while rejecting unsafe paths and formats',()=>{
+  const {context}=certificateEditorHarness([]);
+  const valid=['assets/certificates/MLHCertificate.png','assets/certificates/Cloud & Network.pdf','assets/certificates/\u0dc3\u0dc4\u0dad\u0dd2\u0d9a\u0dba 2026.JPG',''];
+  for (const file of valid) assert.equal(vm.runInContext('!fixturePath || isCertificatePath(fixturePath)',Object.assign(context,{fixturePath:file})),true,file);
+  const invalid=['../certificate.pdf','assets/certificates/../secret.pdf','assets/certificates/sub/file.png','assets/certificates/evil.svg','assets/certificates/file.png?x=1','assets/certificates/%2e%2e.pdf','assets/certificates/bad'+String.fromCharCode(92)+'file.png','C:/assets/certificates/file.png','https://example.com/file.png'];
+  for(const file of invalid) assert.equal(vm.runInContext('isCertificatePath(fixturePath)',Object.assign(context,{fixturePath:file})),false,file);
+});
+
+test('invalid certificate blocks export and focuses its file field with an actionable error',()=>{
+  const harness=certificateEditorHarness([{title:'Example certificate',issuer:'Example',file:'../secret.pdf',url:''}]);
+  harness.save();
+  assert.equal(harness.context.exported,undefined);
+  const input=harness.fieldsets[0].querySelector();
+  assert.equal(input.focused,true);
+  assert.match(input.message,/assets\/certificates\/MLHCertificate.png/);
+  assert.match(harness.elements.get('#editor-status').textContent,/Example certificate/);
+});

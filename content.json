@@ -7,6 +7,13 @@
   "resume": "assets/Dinuka_Dilshan_Resume.pdf",
   "certificates": [
     {
+      "title": "MLH Hack Days – Certificate of Participation",
+      "issuer": "Major League Hacking (MLH)",
+      "date": "28 November 2026",
+      "file": "assets/certificates/MLHCertificate.png",
+      "url": ""
+    },
+    {
       "title": "Hacktoberfest 2026 – Certificate of Attendance",
       "issuer": "Hacktoberfest",
       "date": "October 2026",

@@ -16,12 +16,18 @@ function assetButton(key, file, path, outputName) {
   const note = document.createElement('small'); note.textContent = ' Upload to: ' + path;
   row.append(button, note); document.querySelector('#asset-downloads').append(row); prepared.set(key, row);
 }
+// Keep repository filenames intact, including spaces, Unicode and ampersands.
+// Only direct PDF/image children of the certificates directory are accepted.
+function isCertificatePath(value) {
+  return /^assets\/certificates\/[^/\\\x00-\x1f\x7f?#%<>:"|*]+\.(pdf|png|jpe?g|webp)$/i.test(value);
+}
 function addCertificate(value = {}) {
   const fieldset = document.createElement('fieldset');
   const legend = document.createElement('legend'); legend.textContent = 'Certificate'; fieldset.append(legend);
   for (const [key, label, type] of [['title','Certificate title','text'],['issuer','Issuer','text'],['date','Date (optional)','text'],['file','File path (assets/certificates/filename.pdf)','text'],['url','Verification URL (optional)','url']]) {
     const l = document.createElement('label'); l.textContent = label;
     const input = document.createElement('input'); input.dataset.key = key; input.type = type; input.value = value[key] || ''; if(key === 'title' || key === 'issuer') input.required = true;
+    if (key === 'file') input.addEventListener('input', () => input.setCustomValidity(''));
     l.append(input); fieldset.append(l);
   }
   const uploadLabel = document.createElement('label'); uploadLabel.textContent = 'Certificate PDF or image';
@@ -33,7 +39,10 @@ function addCertificate(value = {}) {
     if (!/\.(pdf|png|jpe?g|webp)$/i.test(file.name)) { statusText.textContent = 'Choose a PDF, PNG, JPG, or WebP file.'; return; }
     const name = file.name.replace(/[^a-zA-Z0-9._-]/g,'-');
     const path = 'assets/certificates/' + name;
-    fieldset.querySelector('[data-key="file"]').value = path;
+    const pathInput = fieldset.querySelector('[data-key="file"]');
+    pathInput.value = path;
+    pathInput.setCustomValidity('');
+    pathInput.dispatchEvent(new Event('input', {bubbles:true}));
     assetButton(key,file,path,name);
     statusText.textContent = 'Certificate prepared. Download its file below and upload it to the indicated path.';
   };
@@ -85,7 +94,15 @@ document.querySelector('#download-content').onclick = () => {
       if (!input.reportValidity()) return;
       certificate[input.dataset.key] = input.value.trim();
     }
-    if (certificate.file && !/^assets\/certificates\/[a-zA-Z0-9._-]+\.(pdf|png|jpe?g|webp)$/i.test(certificate.file)) { statusText.textContent = 'Certificate files must use assets/certificates/filename.pdf (or an image extension).'; return; }
+    if (certificate.file && !isCertificatePath(certificate.file)) {
+      const input = fieldset.querySelector('[data-key="file"]');
+      const message = 'Certificate files must use a repository path such as assets/certificates/MLHCertificate.png (PDF, PNG, JPG, or WebP).';
+      statusText.textContent = message + ' Check: ' + certificate.title;
+      input.setCustomValidity(message);
+      input.reportValidity();
+      input.focus();
+      return;
+    }
     if (certificate.url && !/^https?:\/\//i.test(certificate.url)) { statusText.textContent = 'Verification URLs must begin with https:// or http://.'; return; }
     certificates.push(certificate);
   }

@@ -33,6 +33,7 @@
         category,
         tags: [...new Set([r.language, ...(r.topics || []).slice(0, 3)].filter(Boolean))],
         visual: category === 'Security' ? 'scanner' : category === 'Mobile' ? 'planner' : 'java',
+        demo: /^https?:\/\//i.test(r.homepage || '') ? r.homepage : '',
         ...override,
         repo: r.name,
         createdAt: r.created_at || override.createdAt || ''

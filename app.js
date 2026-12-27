@@ -14,6 +14,46 @@ function artwork(type) {
   if (type === 'card') return '<div class="credit-card">SECURITY / DEMO<b>•••• •••• ••••</b>TEST DATA ONLY</div>';
   return `<div class="java-symbol">${type === 'list' ? '[ ]' : '{ }'}</div>`;
 }
+
+function projectCard(project, featured) {
+  const title = escapeHTML(project.name);
+  const demo = project.demo ? safeURL(project.demo) : '#';
+  const image = project.image ? safeURL(project.image) : '#';
+  const preview = image !== '#'
+    ? `<img class="project-preview" src="${escapeHTML(image)}" alt="${title} project preview" loading="lazy">`
+    : `<div class="project-artwork" aria-hidden="true">${artwork(project.visual)}</div><span class="art-caption">Illustrated preview</span>`;
+  return `<article class="project-card${featured ? ' is-featured' : ''}">
+    <div class="project-art ${escapeHTML(project.visual)}">
+      ${featured ? '<span class="featured-label">Featured</span>' : ''}
+      ${preview}
+    </div>
+    <div class="project-content">
+      <span class="project-category">${escapeHTML(project.category)}</span>
+      <h3>${title}</h3>
+      <p>${escapeHTML(project.description)}</p>
+      <div class="tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div>
+      <div class="project-links">
+        <a class="project-link" href="https://github.com/dinuka0987/${encodeURIComponent(project.repo)}" target="_blank" rel="noopener noreferrer" aria-label="View ${title} on GitHub">View project on GitHub</a>
+        ${demo !== '#' ? `<a class="project-link" href="${escapeHTML(demo)}" target="_blank" rel="noopener noreferrer" aria-label="Live demo for ${title}">Live demo</a>` : ''}
+      </div>
+    </div>
+  </article>`;
+}
+
+const statTargets = new Map();
+function updateStats(projects, certificates) {
+  if (typeof window === 'undefined') return;
+  const section = document.querySelector('#portfolio-stats');
+  const counts = {projects, certificates, skills: document.querySelectorAll('.skill-row').length};
+  Object.entries(counts).forEach(([key,count]) => {
+    const element = section.querySelector('[data-stat="' + key + '"]');
+    if (statTargets.get(element) === count) return;
+    statTargets.set(element, count);
+    element.textContent = count;
+  });
+  section.hidden = false;
+}
+
 async function init() {
   try {
     const response = await fetch('content.json');
@@ -36,7 +76,8 @@ async function init() {
     function render(filter = activeFilter) {
       activeFilter = filter;
       const visible = projects.filter(p => filter === 'All' || (filter === 'Featured' ? featured.includes(p.repo) : p.category === filter));
-      grid.innerHTML = visible.map(p => `<article class="project-card"><div class="project-art ${escapeHTML(p.visual)}" aria-hidden="true">${featured.includes(p.repo) ? '<span class="featured-label">★ FEATURED</span>' : ''}${artwork(p.visual)}<span class="art-caption">PROJECT INTERFACE / ILLUSTRATION</span></div><div class="project-content"><span class="project-category">${escapeHTML(p.category)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description)}</p><div class="tags">${p.tags.map(t=>`<span>${escapeHTML(t)}</span>`).join('')}</div><a class="project-link" href="https://github.com/dinuka0987/${encodeURIComponent(p.repo)}" target="_blank" rel="noopener noreferrer" aria-label="View ${escapeHTML(p.name)} source on GitHub">Explore project <span></span></a></div></article>`).join('') || '<p>No projects in this selection yet.</p>';
+      grid.innerHTML = visible.map(project => projectCard(project, featured.includes(project.repo))).join('');
+      updateStats(projects.length, content.certificates?.length || 0);
       if (!visible.length) {
         grid.innerHTML = '<div class="ui-empty"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><p>No projects in this selection yet.</p><button class="button primary" type="button" data-clear-filters>Clear Filters</button></div>';
       }
@@ -69,12 +110,6 @@ async function init() {
     // Empty-state action uses the existing filter button and its behavior.
     grid.addEventListener('click', event => {
       if (event.target.closest('[data-clear-filters]')) document.querySelector('[data-filter="All"]').click();
-    });
-    document.querySelectorAll('.ui-tooltip-trigger').forEach(trigger => {
-      trigger.addEventListener('keydown', event => {
-        if (event.key === 'Escape') trigger.classList.add('ui-tooltip-dismissed');
-      });
-      ['blur', 'pointerleave'].forEach(type => trigger.addEventListener(type, () => trigger.classList.remove('ui-tooltip-dismissed')));
     });
     if (content.resume) document.querySelectorAll('.resume-link').forEach(a => a.href = safeURL(content.resume));
     if (content.certificates?.length) {
@@ -146,147 +181,93 @@ async function init() {
 document.querySelector('#year').textContent = new Date().getFullYear();
 init();
 
-/* Glass/3D presentation only. Project fetching, sorting, filtering and copy above
-   are intentionally unchanged. Delegation also covers newly rendered cards. */
-(() => {
-  if (typeof window === 'undefined') return;
+
+function installNavigation() {
   const header = document.querySelector('.header');
-  if (!header) return;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const mobile = window.matchMedia('(max-width: 700px)');
   const toggle = header.querySelector('.nav-toggle');
   const navigation = header.querySelector('#primary-navigation');
-  let menuOpen = false;
-  function setMenu(open, restoreFocus = false) {
-    menuOpen = mobile.matches && open;
-    navigation.hidden = mobile.matches && !menuOpen;
-    navigation.inert = mobile.matches && !menuOpen;
-    toggle.setAttribute('aria-expanded', String(menuOpen));
-    toggle.setAttribute('aria-label', menuOpen ? 'Close navigation menu' : 'Open navigation menu');
+  const mobile = window.matchMedia('(max-width: 900px)');
+  const sections = [...navigation.querySelectorAll('a')].map(link => document.querySelector(link.hash));
+  let open = false;
+  function setMenu(nextOpen, restoreFocus = false) {
+    open = mobile.matches && nextOpen;
+    navigation.hidden = mobile.matches && !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
     if (restoreFocus) toggle.focus();
   }
-  header.classList.add('g3-enhanced');
+  header.classList.add('nav-ready');
   setMenu(false);
-  toggle.addEventListener('click', () => setMenu(!menuOpen));
-  header.addEventListener('click', event => {
-    if (event.target.closest('a[href^="#"]')) setMenu(false);
+  toggle.addEventListener('click', () => setMenu(!open));
+  mobile.addEventListener('change', () => setMenu(false));
+  navigation.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || !open) return;
+    const section = document.querySelector(link.hash);
+    setMenu(false);
+    section.tabIndex = -1;
+    section.focus({preventScroll:true});
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menuOpen) setMenu(false, true);
+    if (event.key === 'Escape' && open) setMenu(false, true);
   });
   document.addEventListener('pointerdown', event => {
-    if (menuOpen && !header.contains(event.target)) setMenu(false);
+    if (open && !header.contains(event.target)) setMenu(false, navigation.contains(document.activeElement));
   });
-  mobile.addEventListener('change', () => setMenu(false));
-
-  const sectionIds = ['home', 'about', 'projects', 'skills', 'credentials', 'contact'];
-  const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
-  const sectionLinks = document.querySelectorAll('.header a[href^="#"], .g3-footer-links a[href^="#"]');
-  function updateNavigation() {
-    header.classList.toggle('is-scrolled', window.scrollY > 32);
-    const line = header.getBoundingClientRect().bottom + 40;
+  let frame = 0;
+  function updateActiveLink() {
+    frame = 0;
+    const line = header.getBoundingClientRect().bottom + 70;
     const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
     const current = atBottom ? 'contact' : [...sections].reverse().find(section => section.getBoundingClientRect().top <= line)?.id || 'home';
-    sectionLinks.forEach(link => {
-      const active = link.getAttribute('href') === '#' + current;
+    navigation.querySelectorAll('a').forEach(link => {
+      const active = link.hash === '#' + current;
       link.classList.toggle('is-active', active);
       if (active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
   }
-  if ('IntersectionObserver' in window) {
-    const spy = new IntersectionObserver(updateNavigation, {rootMargin:'-110px 0px -45% 0px', threshold:[0,.1,.5]});
-    sections.forEach(section => spy.observe(section));
-  }
-  let scrollFrame = 0;
   window.addEventListener('scroll', () => {
-    if (scrollFrame) return;
-    scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; updateNavigation(); });
+    if (!frame) frame = requestAnimationFrame(updateActiveLink);
   }, {passive:true});
-  updateNavigation();
+  updateActiveLink();
+}
 
-  const tiltRoots = new WeakSet();
-  function initTilt(root = document) {
-    if (tiltRoots.has(root)) return () => {};
-    tiltRoots.add(root);
-    const selector = '[data-tilt], .project-card:not(.ui-skeleton-card), .skill-row, .education, .activities';
-    let active = null, frame = 0, pending = null;
-    function reset() {
-      cancelAnimationFrame(frame); frame = 0; pending = null;
-      if (!active) return;
-      active.classList.remove('is-tilting');
-      ['--tilt-x','--tilt-y','--glare-x','--glare-y'].forEach(name => active.style.removeProperty(name));
-      active = null;
-    }
-    root.addEventListener('pointermove', event => {
-      if (reduceMotion.matches || !finePointer.matches || event.pointerType !== 'mouse') return;
-      const card = event.target.closest?.(selector);
-      if (!card) { reset(); return; }
-      if (active !== card) { reset(); active = card; }
-      pending = {card, x:event.clientX, y:event.clientY};
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        if (!pending || reduceMotion.matches || !finePointer.matches) { reset(); return; }
-        const {card,x,y} = pending, rect = card.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const px = Math.max(0, Math.min(1, (x-rect.left)/rect.width));
-        const py = Math.max(0, Math.min(1, (y-rect.top)/rect.height));
-        card.style.setProperty('--tilt-x', ((.5-py)*12).toFixed(2)+'deg');
-        card.style.setProperty('--tilt-y', ((px-.5)*12).toFixed(2)+'deg');
-        card.style.setProperty('--glare-x', (px*100).toFixed(1)+'%');
-        card.style.setProperty('--glare-y', (py*100).toFixed(1)+'%');
-        card.classList.add('is-tilting');
-      });
-    }, {passive:true});
-    root.addEventListener('pointerout', event => {
-      if (active && (!event.relatedTarget || !active.contains(event.relatedTarget))) reset();
-    }, {passive:true});
-    root.addEventListener('pointercancel', reset, {passive:true});
-    window.addEventListener('blur', reset);
-    finePointer.addEventListener('change', reset);
-    reduceMotion.addEventListener('change', reset);
-    return reset;
-  }
-  initTilt();
-  // Reusable entry point for an optional future UI subtree; no dependencies.
-  window.portfolioGlass = {initTilt};
+function installContact() {
+  const form = document.querySelector('#contact-form');
+  const email = document.querySelector('.email-link');
+  form.hidden = false;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const values = new FormData(form);
+    const subject = encodeURIComponent(values.get('subject').trim().replace(/[\r\n]+/g, ' '));
+    const message = values.get('message').trim() + '\r\n\r\n' + values.get('name').trim() + '\r\n' + values.get('email').trim();
+    location.href = email.getAttribute('href') + '?subject=' + subject + '&body=' + encodeURIComponent(message);
+    document.querySelector('#contact-status').textContent = 'If your email app opened, review the draft and send it there.';
+  });
+}
 
-  if ('IntersectionObserver' in window) {
-    const seen = new WeakSet();
-    const reveal = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) { entry.target.classList.add('is-revealed'); reveal.unobserve(entry.target); }
+function animateStats() {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const stats = document.querySelector('#portfolio-stats');
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    const startedAt = performance.now();
+    function tick(now) {
+      const progress = Math.min((now - startedAt) / 550, 1);
+      statTargets.forEach((count, element) => {
+        element.textContent = Math.round(count * (1 - (1 - progress) ** 3));
       });
-    }, {threshold:.06, rootMargin:'0px 0px -20px 0px'});
-    function observeCards(scope) {
-      const cards = scope.querySelectorAll('.about-copy, .project-card:not(.ui-skeleton-card), .skill-row, .education, .activities, .contact-bottom');
-      cards.forEach((card,index) => {
-        if (seen.has(card)) return;
-        seen.add(card);
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--reveal-delay', (index%3)*45+'ms');
-        card.classList.add('g3-reveal');
-        if (reduceMotion.matches || rect.top < window.innerHeight) card.classList.add('is-revealed');
-        else reveal.observe(card);
-      });
+      if (progress < 1) requestAnimationFrame(tick);
     }
-    observeCards(document);
-    const watchCards = new MutationObserver(records => {
-      records.forEach(record => {
-        record.removedNodes.forEach(node => {
-          if (node.nodeType === 1) reveal.unobserve(node);
-        });
-        observeCards(record.target);
-      });
-    });
-    ['project-grid','certificate-list'].forEach(id => {
-      const container = document.getElementById(id);
-      if (container) watchCards.observe(container, {childList:true});
-    });
-    reduceMotion.addEventListener('change', () => {
-      if (reduceMotion.matches) document.querySelectorAll('.g3-reveal').forEach(card => { card.classList.add('is-revealed'); reveal.unobserve(card); });
-    });
-  }
-})();
+    requestAnimationFrame(tick);
+  }, {threshold:.25});
+  observer.observe(stats);
+}
+
+if (typeof window !== 'undefined') {
+  installNavigation();
+  installContact();
+  animateStats();
+}

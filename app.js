@@ -54,6 +54,42 @@ function updateStats(projects, certificates) {
   section.hidden = false;
 }
 
+function renderCertificates(certificates) {
+  const list = document.querySelector('#certificate-list');
+  list.addEventListener('error', event => {
+    if (!event.target.matches('.certificate-art img')) return;
+    event.target.hidden = true;
+    event.target.nextElementSibling.hidden = false;
+  }, true);
+
+  list.innerHTML = certificates.map(certificate => {
+    const file = certificate.file || '';
+    const isImage = /\.(png|jpe?g|webp)$/i.test(file);
+    // PDF thumbnails are first-page WebP renders stored beside their originals.
+    const previewFile = isImage ? file : file.replace(/\.pdf$/i, '.preview.webp');
+    const preview = (isImage || previewFile !== file) && safeURL(previewFile) !== '#' ? safeURL(previewFile) : '';
+    const title = escapeHTML(certificate.title);
+    const issuer = escapeHTML(certificate.issuer);
+    return `<article class="project-card certificate-card">
+      <div class="project-art certificate-art">
+        ${preview ? `<img src="${escapeHTML(preview)}" alt="Preview of ${title}" loading="lazy" decoding="async">` : ''}
+        <div class="certificate-artwork" aria-hidden="true"${preview ? ' hidden' : ''}>
+          <small>CERTIFICATE</small><strong>${issuer}</strong>
+        </div>
+      </div>
+      <div class="project-content">
+        <span class="project-category">${issuer}</span>
+        <h3>${title}</h3>
+        ${certificate.date ? `<p>${escapeHTML(certificate.date)}</p>` : ''}
+        <div class="certificate-links">
+          ${file ? `<a class="project-link" href="${escapeHTML(safeURL(file))}" target="_blank" rel="noopener noreferrer" aria-label="View ${title} certificate">View certificate</a>` : ''}
+          ${certificate.url ? `<a class="project-link" href="${escapeHTML(safeURL(certificate.url))}" target="_blank" rel="noopener noreferrer" aria-label="Verify ${title} credential">Verify credential</a>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
 async function init() {
   try {
     const response = await fetch('content.json');
@@ -112,65 +148,7 @@ async function init() {
       if (event.target.closest('[data-clear-filters]')) document.querySelector('[data-filter="All"]').click();
     });
     if (content.resume) document.querySelectorAll('.resume-link').forEach(a => a.href = safeURL(content.resume));
-    if (content.certificates?.length) {
-  document.querySelector('#certificate-list').innerHTML =
-    content.certificates.map(c => {
-      const isImage = /\.(png|jpe?g|webp)(?:[?#]|$)/i.test(c.file || '');
-
-      const preview = isImage
-        ? `<img
-            src="${escapeHTML(safeURL(c.file))}"
-            alt="${escapeHTML(c.title)} certificate"
-            loading="lazy">`
-        : `<div class="certificate-artwork" aria-hidden="true">
-            <span class="certificate-seal">✳</span>
-            <small>CERTIFICATE</small>
-            <strong>${escapeHTML(c.issuer)}</strong>
-          </div>`;
-
-      return `
-        <article class="project-card certificate-card">
-          <div class="project-art certificate-art">
-            ${preview}
-          </div>
-
-          <div class="project-content">
-            <span class="project-category">
-              ${escapeHTML(c.issuer)}
-            </span>
-
-            <h3>${escapeHTML(c.title)}</h3>
-
-            ${c.date ? `<p>${escapeHTML(c.date)}</p>` : ''}
-
-            <div class="certificate-links">
-              ${c.file ? `
-                <a
-                  class="project-link"
-                  href="${escapeHTML(safeURL(c.file))}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="View ${escapeHTML(c.title)} certificate">
-                  View certificate <span></span>
-                </a>
-              ` : ''}
-
-              ${c.url ? `
-                <a
-                  class="project-link"
-                  href="${escapeHTML(safeURL(c.url))}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Verify ${escapeHTML(c.title)} credential">
-                  Verify credential <span></span>
-                </a>
-              ` : ''}
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
-}
+    if (content.certificates?.length) renderCertificates(content.certificates);
   } catch (error) {
     grid.setAttribute('aria-busy', 'false');
     document.querySelector('#project-sync-status').setAttribute('aria-busy', 'false');

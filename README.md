@@ -33,7 +33,7 @@ Open `/editor.html` on your hosted site (or locally at http://127.0.0.1:4173/edi
 
 - **Pin projects:** select the projects you want featured and adjust their order. Download `content.json`, then replace the file in your repository root and commit. Featured projects appear first with a badge; visitors can filter them.
 - **Resume:** choose a new PDF in the editor. Download the prepared resume and replace `assets/Dinuka_Dilshan_Resume.pdf` in the repository. Its stable filename keeps all download links current. A resume replacement alone does not require changing content.json.
-- **Certificates:** add a title, issuer, optional date and verification link, and PDF/image. Download `content.json` plus every prepared file. Upload certificate files into `assets/certificates/`, upload `content.json` at the root, and commit. Use distinct filenames for different certificates.
+- **Certificates:** add a title, issuer, optional date and verification link, and PDF/image. Download `content.json` plus every prepared file. Upload certificate files into `assets/certificates/`, upload `content.json` at the root, and commit. Use distinct filenames for different certificates. For a PDF thumbnail, save a WebP image of its first page next to the PDF with the same base name, for example `credential.pdf` and `credential.preview.webp`. The card opens the original PDF.
 
 The editor has no remote write access. It creates downloads on your device; GitHub sign-in and a repository commit are required to publish. Visitors cannot modify the website through it. Existing certificate files can be reused by entering their paths. To remove a certificate, remove its entry and download/commit the updated content.json.
 

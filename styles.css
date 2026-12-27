@@ -132,6 +132,7 @@ button { cursor: pointer; }
 #primary-navigation a { color: var(--muted); min-height: 44px; display: flex; align-items: center; padding: .45rem .68rem; border-radius: .6rem; font-size: .84rem; font-weight: 650; text-decoration: none; }
 #primary-navigation a:hover, #primary-navigation .is-active { color: var(--green); background: var(--surface-inset); }
 .nav-toggle { display: none; background: var(--surface-inset); color: var(--green); border: 1px solid var(--line); border-radius: .65rem; min-width: 44px; min-height: 44px; place-items: center; }
+.header-actions { display: flex; flex: none; align-items: center; gap: .45rem; }
 .nav-resume { white-space: nowrap; }
 
 .hero { display: grid; grid-template-columns: 1.14fr 1fr; align-items: center; gap: clamp(1rem,5vw,5rem); padding-block: clamp(2.75rem,7vw,6rem); }
@@ -312,13 +313,10 @@ input::file-selector-button { border: 0; background: var(--button-fill); color: 
 .ui-confirm-dialog form { display: flex; gap: .6rem; margin-top: .95rem; }
 
 @media (max-width: 900px) {
-  .nav-toggle { display: grid; margin-left: auto; order: 3; }
-  .nav-resume { order: 1; margin-left: auto; }
-  .header .theme-toggle { order: 2; }
-  .nav-toggle { margin-left: 0; }
+  .nav-toggle { display: grid; margin-left: auto; }
   #primary-navigation { position: absolute; top: calc(100% + .5rem); inset-inline: 0; flex-direction: column; align-items: stretch; padding: .5rem; border-radius: .9rem; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); animation: arrive .2s ease-out both; }
   .header:not(.nav-ready) { flex-wrap: wrap; }
-  .header:not(.nav-ready) #primary-navigation { position: static; flex: 1 0 100%; flex-direction: row; flex-wrap: wrap; box-shadow: none; }
+  .header:not(.nav-ready) #primary-navigation { position: static; order: 1; flex: 1 0 100%; flex-direction: row; flex-wrap: wrap; box-shadow: none; }
   .header:not(.nav-ready) .nav-toggle { display: none; }
   .project-card { grid-column: span 3; }
   .project-card.is-featured:first-child { grid-column: 1/-1; }

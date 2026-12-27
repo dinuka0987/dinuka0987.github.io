@@ -33,8 +33,8 @@ function projectCard(project, featured) {
       <p>${escapeHTML(project.description)}</p>
       <div class="tags">${project.tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join('')}</div>
       <div class="project-links">
-        <a class="project-link" href="https://github.com/dinuka0987/${encodeURIComponent(project.repo)}" target="_blank" rel="noopener noreferrer" aria-label="View ${title} on GitHub">View project on GitHub</a>
-        ${demo !== '#' ? `<a class="project-link" href="${escapeHTML(demo)}" target="_blank" rel="noopener noreferrer" aria-label="Live demo for ${title}">Live demo</a>` : ''}
+        <a class="button secondary" href="https://github.com/dinuka0987/${encodeURIComponent(project.repo)}" target="_blank" rel="noopener noreferrer" aria-label="View ${title} on GitHub">View project on GitHub</a>
+        ${demo !== '#' ? `<a class="button secondary" href="${escapeHTML(demo)}" target="_blank" rel="noopener noreferrer" aria-label="Live demo for ${title}">Live demo</a>` : ''}
       </div>
     </div>
   </article>`;
@@ -82,8 +82,8 @@ function renderCertificates(certificates) {
         <h3>${title}</h3>
         ${certificate.date ? `<p>${escapeHTML(certificate.date)}</p>` : ''}
         <div class="certificate-links">
-          ${file ? `<a class="project-link" href="${escapeHTML(safeURL(file))}" target="_blank" rel="noopener noreferrer" aria-label="View ${title} certificate">View certificate</a>` : ''}
-          ${certificate.url ? `<a class="project-link" href="${escapeHTML(safeURL(certificate.url))}" target="_blank" rel="noopener noreferrer" aria-label="Verify ${title} credential">Verify credential</a>` : ''}
+          ${file ? `<a class="button secondary" href="${escapeHTML(safeURL(file))}" target="_blank" rel="noopener noreferrer" aria-label="View ${title} certificate">View certificate</a>` : ''}
+          ${certificate.url ? `<a class="button secondary" href="${escapeHTML(safeURL(certificate.url))}" target="_blank" rel="noopener noreferrer" aria-label="Verify ${title} credential">Verify credential</a>` : ''}
         </div>
       </div>
     </article>`;
@@ -154,7 +154,7 @@ async function init() {
   } catch (error) {
     grid.setAttribute('aria-busy', 'false');
     document.querySelector('#project-sync-status').setAttribute('aria-busy', 'false');
-    grid.innerHTML = '<p>Project details could not load. <a class="text-link" href="https://github.com/dinuka0987?tab=repositories">Explore my work on GitHub</a></p>';
+    grid.innerHTML = '<p>Project details could not load. <a class="button secondary" href="https://github.com/dinuka0987?tab=repositories">Explore my work on GitHub</a></p>';
     statusText.textContent = 'Project details unavailable.';
   }
 }

@@ -157,8 +157,8 @@ button { cursor: pointer; }
 .orbit-chip { position: absolute; display: grid; place-items: center; width: clamp(2.7rem,6vw,4.35rem); aspect-ratio: 1; background: var(--panel); color: var(--green); border: 1px solid var(--line); border-radius: 1.2rem; box-shadow: var(--shadow); animation: float 6s ease-in-out infinite; }
 .orbit-chip .ui-icon { width: 52%; height: 52%; }
 .chip-code { top: 12%; left: 6%; }
-.chip-network { top: 37%; right: 3%; background: var(--chip-blue); animation-delay: -2s; }
-.chip-shield { bottom: 12%; left: 2%; background: var(--chip-violet); animation-delay: -4s; }
+.chip-cloud { top: 37%; right: 3%; background: var(--chip-blue); animation-delay: -2s; }
+.chip-workflow { bottom: 12%; left: 2%; background: var(--chip-violet); animation-delay: -4s; }
 @keyframes float { 50% { transform: translateY(-7px); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
 .hero-copy, .portrait-stage { animation: arrive .55s ease-out both; }

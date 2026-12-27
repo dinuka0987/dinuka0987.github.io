@@ -229,5 +229,9 @@
   "profilePhoto": "assets/profile-photo.png",
   "github": {
     "excludeRepos": []
-  }
+  },
+  "hiddenCertificateFiles": [
+    "assets/certificates/Coursera-Networking-Fundamentals-&-Network-Access.pdf",
+    "assets/certificates/CCNAintroduction-to-networks.pdf"
+  ]
 }

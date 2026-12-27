@@ -95,6 +95,8 @@ async function init() {
     const response = await fetch('content.json');
     if (!response.ok) throw new Error('Content unavailable');
     const content = await response.json();
+    const hiddenCertificateFiles = new Set(content.hiddenCertificateFiles || []);
+    const certificates = (content.certificates || []).filter(certificate => !hiddenCertificateFiles.has(certificate.file));
     if (content.profilePhoto && /^assets\/profile-photo\.(png|jpe?g|webp)$/i.test(content.profilePhoto)) {
       const photo = document.querySelector('#profile-photo');
       photo.addEventListener('load', () => {
@@ -113,7 +115,7 @@ async function init() {
       activeFilter = filter;
       const visible = projects.filter(p => filter === 'All' || (filter === 'Featured' ? featured.includes(p.repo) : p.category === filter));
       grid.innerHTML = visible.map(project => projectCard(project, featured.includes(project.repo))).join('');
-      updateStats(projects.length, content.certificates?.length || 0);
+      updateStats(projects.length, certificates.length);
       if (!visible.length) {
         grid.innerHTML = '<div class="ui-empty"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><p>No projects in this selection yet.</p><button class="button primary" type="button" data-clear-filters>Clear Filters</button></div>';
       }
@@ -148,7 +150,7 @@ async function init() {
       if (event.target.closest('[data-clear-filters]')) document.querySelector('[data-filter="All"]').click();
     });
     if (content.resume) document.querySelectorAll('.resume-link').forEach(a => a.href = safeURL(content.resume));
-    if (content.certificates?.length) renderCertificates(content.certificates);
+    if (certificates.length) renderCertificates(certificates);
   } catch (error) {
     grid.setAttribute('aria-busy', 'false');
     document.querySelector('#project-sync-status').setAttribute('aria-busy', 'false');

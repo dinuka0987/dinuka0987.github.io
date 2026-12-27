@@ -24,7 +24,7 @@ jobs:
       - name: Prepare public files
         run: |
           mkdir _site
-          cp index.html styles.css app.js github-projects.js content.json editor.html editor.js .nojekyll _site/
+          cp index.html styles.css theme.js app.js github-projects.js content.json editor.html editor.js .nojekyll _site/
           cp -r assets _site/
       - uses: actions/upload-pages-artifact@v4
         with:
